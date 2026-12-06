@@ -152,6 +152,18 @@
   box-shadow: 0 30px 60px -20px hsl(232 70% 3% / 0.9), 0 0 40px -6px hsl(44 90% 80% / 0.28);
 }
 
+/* Carrusel de fotos del RSVP: la altura del escenario manda, la foto se ajusta a ella */
+.carousel-stage {
+  --stage-h: clamp(16rem, 44svh, 26rem);
+  height: var(--stage-h);
+}
+.carousel-img {
+  max-height: calc(var(--stage-h) - 5.5rem);
+}
+@media (min-width: 1024px) {
+  .carousel-stage { --stage-h: min(56svh, 32rem); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .moon-button,
   .cue-line,

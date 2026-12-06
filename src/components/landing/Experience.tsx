@@ -10,7 +10,6 @@ import type { EventSettings, Photo } from '@/lib/api';
 import { CssSky } from './CssSky';
 import { Fiesta } from './Fiesta';
 import { Footer } from './Footer';
-import { Gallery } from './Gallery';
 import { Gate, type GatePhase } from './Gate';
 import { Hero } from './Hero';
 import { Rsvp } from './Rsvp';
@@ -64,8 +63,7 @@ export function Experience({ settings, photos }: { settings: EventSettings; phot
       <main className="relative z-10" inert={phase === 'open'}>
         <Hero settings={settings} entered={entered} />
         <Fiesta settings={settings} />
-        {photos.length > 0 && <Gallery photos={photos} childName={settings.childName} />}
-        <Rsvp childName={settings.childName} />
+        <Rsvp childName={settings.childName} photos={photos} />
         <Footer settings={settings} />
       </main>
 

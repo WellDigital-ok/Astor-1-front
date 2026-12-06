@@ -1,16 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Loader2, Plus, Sparkles, X } from 'lucide-react';
-import { ApiError, submitGuests } from '@/lib/api';
+import { ApiError, submitGuests, type Photo } from '@/lib/api';
 import { celebrate } from '@/components/scene/store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { PhotoCarousel } from './PhotoCarousel';
 import { Reveal } from './Reveal';
 
 const MAX_GUESTS = 20;
@@ -25,7 +26,7 @@ const schema = z.object({
 });
 type FormValues = z.infer<typeof schema>;
 
-export function Rsvp({ childName }: { childName: string }) {
+export function Rsvp({ childName, photos }: { childName: string; photos: Photo[] }) {
   const { toast } = useToast();
   const [sent, setSent] = useState<string[] | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -43,6 +44,12 @@ export function Rsvp({ childName }: { childName: string }) {
     defaultValues: { guests: [{ name: '', lastName: '' }] },
   });
   const { fields, append, remove } = useFieldArray({ control, name: 'guests' });
+
+  // Cada familiar sumado y cada invitado completo (nombre + apellido) trae la próxima foto.
+  const watched = useWatch({ control, name: 'guests' });
+  const completed = (watched ?? []).filter((g) => g?.name?.trim() && g?.lastName?.trim()).length;
+  const nudge = fields.length - 1 + completed;
+  const hasPhotos = photos.length > 0;
 
   const onSubmit = handleSubmit(async ({ guests }) => {
     setServerError(null);
@@ -70,7 +77,7 @@ export function Rsvp({ childName }: { childName: string }) {
       aria-labelledby="rsvp-title"
       className="relative px-6 py-24 md:px-12 md:py-36"
     >
-      <div className="mx-auto max-w-3xl">
+      <div className={hasPhotos ? 'mx-auto max-w-6xl' : 'mx-auto max-w-3xl'}>
         <Reveal className="text-center">
           <h2 id="rsvp-title" className="font-display text-balance text-4xl italic leading-tight text-foreground md:text-6xl">
             Confirmá tu asistencia
@@ -80,7 +87,8 @@ export function Rsvp({ childName }: { childName: string }) {
           </p>
         </Reveal>
 
-        <Reveal delay={150} className="glass mt-12 rounded-[2rem] p-6 md:p-10">
+        <div className={hasPhotos ? 'mt-12 grid items-start gap-8 lg:grid-cols-2 lg:gap-12' : 'mt-12'}>
+        <Reveal delay={150} className="glass rounded-[2rem] p-6 md:p-10">
           {sent ? (
             <div role="status" className="py-6 text-center">
               <Sparkles className="mx-auto h-10 w-10 text-gold" aria-hidden="true" />
@@ -198,6 +206,12 @@ export function Rsvp({ childName }: { childName: string }) {
             </form>
           )}
         </Reveal>
+        {hasPhotos && (
+          <Reveal delay={250} className="order-first lg:sticky lg:top-24 lg:order-none">
+            <PhotoCarousel photos={photos} childName={childName} nudge={nudge} />
+          </Reveal>
+        )}
+        </div>
       </div>
     </section>
   );
