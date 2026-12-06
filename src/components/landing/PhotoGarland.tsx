@@ -166,7 +166,7 @@ const GarlandItem = memo(function GarlandItem({ photo, n, left, size, mode, hidd
 type Props = {
   photos: Photo[];
   childName: string;
-  /** Pasa a true la primera vez que la persona empieza a completar el formulario. */
+  /** Pasa a true cuando la persona scrollea hasta debajo del formulario. */
   started: boolean;
   /** Sube cada vez que se suma un familiar o se completa un invitado: trae la próxima foto ya. */
   nudge: number;

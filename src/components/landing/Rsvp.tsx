@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -30,7 +30,17 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
   const { toast } = useToast();
   const [sent, setSent] = useState<string[] | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [started, setStarted] = useState(false); // la guirnalda de fotos arranca con la primera tecla
+  const [started, setStarted] = useState(false); // la guirnalda arranca al scrollear hasta ella (no al tipear: el teclado la taparía)
+  const garlandRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = garlandRef.current;
+    if (started || !el) return;
+    if (typeof IntersectionObserver === 'undefined') return setStarted(true);
+    const io = new IntersectionObserver(([entry]) => entry.isIntersecting && setStarted(true));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [started]);
 
   const {
     register,
@@ -66,7 +76,6 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
 
   const addGuest = () => {
     if (fields.length >= MAX_GUESTS) return;
-    setStarted(true);
     append({ name: '', lastName: getValues('guests.0.lastName') ?? '' });
     setTimeout(() => setFocus(`guests.${fields.length}.name`), 0);
   };
@@ -83,9 +92,6 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
           <h2 id="rsvp-title" className="font-display text-balance text-4xl italic leading-tight text-foreground md:text-6xl">
             Confirmá tu asistencia
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-balance text-lg text-muted-foreground">
-            Cargá tus datos y sumá a tu familia en el mismo envío: no hace falta que se anote cada uno. Así sabemos cuántos vamos a ser.
-          </p>
         </Reveal>
 
         <div className="mt-12">
@@ -112,7 +118,7 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
               </Button>
             </div>
           ) : (
-            <form onSubmit={onSubmit} onInput={() => setStarted(true)} noValidate aria-describedby={serverError ? 'rsvp-error' : undefined}>
+            <form onSubmit={onSubmit} noValidate aria-describedby={serverError ? 'rsvp-error' : undefined}>
               <ul className="space-y-8">
                 {fields.map((field, i) => {
                   const e = errors.guests?.[i];
@@ -210,7 +216,7 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
         </div>
       </div>
 
-      <div className="-mx-6 md:-mx-12">
+      <div ref={garlandRef} className="-mx-6 md:-mx-12">
         <PhotoGarland photos={photos} childName={childName} started={started} nudge={nudge} />
       </div>
     </section>
