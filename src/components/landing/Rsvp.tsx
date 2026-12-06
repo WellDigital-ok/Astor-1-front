@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { PhotoCarousel } from './PhotoCarousel';
+import { PhotoGarland } from './PhotoGarland';
 import { Reveal } from './Reveal';
 
 const MAX_GUESTS = 20;
@@ -30,6 +30,7 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
   const { toast } = useToast();
   const [sent, setSent] = useState<string[] | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [started, setStarted] = useState(false); // la guirnalda de fotos arranca con la primera tecla
 
   const {
     register,
@@ -49,7 +50,6 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
   const watched = useWatch({ control, name: 'guests' });
   const completed = (watched ?? []).filter((g) => g?.name?.trim() && g?.lastName?.trim()).length;
   const nudge = fields.length - 1 + completed;
-  const hasPhotos = photos.length > 0;
 
   const onSubmit = handleSubmit(async ({ guests }) => {
     setServerError(null);
@@ -66,6 +66,7 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
 
   const addGuest = () => {
     if (fields.length >= MAX_GUESTS) return;
+    setStarted(true);
     append({ name: '', lastName: getValues('guests.0.lastName') ?? '' });
     setTimeout(() => setFocus(`guests.${fields.length}.name`), 0);
   };
@@ -77,7 +78,7 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
       aria-labelledby="rsvp-title"
       className="relative px-6 py-24 md:px-12 md:py-36"
     >
-      <div className={hasPhotos ? 'mx-auto max-w-6xl' : 'mx-auto max-w-3xl'}>
+      <div className="mx-auto max-w-3xl">
         <Reveal className="text-center">
           <h2 id="rsvp-title" className="font-display text-balance text-4xl italic leading-tight text-foreground md:text-6xl">
             Confirmá tu asistencia
@@ -87,7 +88,7 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
           </p>
         </Reveal>
 
-        <div className={hasPhotos ? 'mt-12 grid items-start gap-8 lg:grid-cols-2 lg:gap-12' : 'mt-12'}>
+        <div className="mt-12">
         <Reveal delay={150} className="glass rounded-[2rem] p-6 md:p-10">
           {sent ? (
             <div role="status" className="py-6 text-center">
@@ -111,7 +112,7 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
               </Button>
             </div>
           ) : (
-            <form onSubmit={onSubmit} noValidate aria-describedby={serverError ? 'rsvp-error' : undefined}>
+            <form onSubmit={onSubmit} onInput={() => setStarted(true)} noValidate aria-describedby={serverError ? 'rsvp-error' : undefined}>
               <ul className="space-y-8">
                 {fields.map((field, i) => {
                   const e = errors.guests?.[i];
@@ -206,12 +207,11 @@ export function Rsvp({ childName, photos }: { childName: string; photos: Photo[]
             </form>
           )}
         </Reveal>
-        {hasPhotos && (
-          <Reveal delay={250} className="order-first lg:sticky lg:top-24 lg:order-none">
-            <PhotoCarousel photos={photos} childName={childName} nudge={nudge} />
-          </Reveal>
-        )}
         </div>
+      </div>
+
+      <div className="-mx-6 md:-mx-12">
+        <PhotoGarland photos={photos} childName={childName} started={started} nudge={nudge} />
       </div>
     </section>
   );

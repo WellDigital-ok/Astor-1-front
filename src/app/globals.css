@@ -141,27 +141,62 @@
   transform: none;
 }
 
-/* Polaroids */
-.polaroid {
-  transform: rotate(var(--tilt, 0deg)) translateY(var(--drop, 0px));
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
+/* Guirnalda de fotos del RSVP: soga con pinzas, las fotos se mecen desde la pinza */
+.garland-photo {
+  transform-origin: 50% 0;
+  transform: rotate(var(--tilt, 0deg));
+  cursor: zoom-in;
 }
-.polaroid:hover,
-.polaroid:focus-visible {
-  transform: rotate(0deg) translateY(-6px) scale(1.03);
-  box-shadow: 0 30px 60px -20px hsl(232 70% 3% / 0.9), 0 0 40px -6px hsl(44 90% 80% / 0.28);
+.garland-photo--new {
+  animation:
+    garland-land 1.4s cubic-bezier(0.3, 0.6, 0.4, 1) both,
+    garland-sway var(--dur, 6s) ease-in-out 1.4s infinite;
 }
-
-/* Carrusel de fotos del RSVP: la altura del escenario manda, la foto se ajusta a ella */
-.carousel-stage {
-  --stage-h: clamp(16rem, 44svh, 26rem);
-  height: var(--stage-h);
+.garland-photo--loop {
+  animation: garland-sway var(--dur, 6s) ease-in-out var(--delay, 0s) infinite;
 }
-.carousel-img {
-  max-height: calc(var(--stage-h) - 5.5rem);
+.garland-drop {
+  animation: garland-drop 0.9s cubic-bezier(0.34, 1.4, 0.5, 1) both;
 }
-@media (min-width: 1024px) {
-  .carousel-stage { --stage-h: min(56svh, 32rem); }
+.garland-fade {
+  animation: garland-fade 0.6s ease-out both;
+}
+.garland-track--loop {
+  will-change: transform;
+  animation: garland-marquee var(--loop-dur) linear var(--loop-delay) infinite;
+}
+.garland-track[data-paused='1'],
+.garland-track:focus-within {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .garland-track--loop:hover { animation-play-state: paused; }
+}
+@keyframes garland-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(calc(-1 * var(--loop)), 0, 0); }
+}
+@keyframes garland-drop {
+  0% { opacity: 0; transform: translateY(-26px) scale(0.7); }
+  50% { opacity: 1; transform: translateY(5px) scale(1.04); }
+  75% { transform: translateY(-2px) scale(0.99); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes garland-land {
+  0% { transform: rotate(calc(var(--tilt) + 16deg)); }
+  30% { transform: rotate(calc(var(--tilt) - 9deg)); }
+  55% { transform: rotate(calc(var(--tilt) + 5deg)); }
+  78% { transform: rotate(calc(var(--tilt) - 2deg)); }
+  100% { transform: rotate(var(--tilt)); }
+}
+@keyframes garland-sway {
+  0%, 100% { transform: rotate(var(--tilt)); }
+  25% { transform: rotate(calc(var(--tilt) + var(--amp))); }
+  75% { transform: rotate(calc(var(--tilt) - var(--amp))); }
+}
+@keyframes garland-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -177,7 +212,9 @@
     transform: none;
     transition: none;
   }
-  .polaroid { transition: none; }
+  .garland-photo--new,
+  .garland-photo--loop,
+  .garland-drop { animation: none; }
 }
 
 html.is-locked,
