@@ -10,11 +10,16 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Poppins', 'sans-serif'],
-        headline: ['Poppins', 'sans-serif'],
+        body: ['var(--font-body)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
+        headline: ['var(--font-display)', 'Georgia', 'serif'],
         code: ['monospace'],
       },
       colors: {
+        moon: 'hsl(var(--moon))',
+        gold: 'hsl(var(--gold))',
+        lavender: 'hsl(var(--lavender))',
+        powder: 'hsl(var(--powder))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
