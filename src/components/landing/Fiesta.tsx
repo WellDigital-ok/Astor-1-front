@@ -12,6 +12,8 @@ export function Fiesta({ settings }: { settings: EventSettings }) {
   const cal = calendarUrl(settings);
   const { venue } = settings;
   const hasPlace = Boolean(venue.name || venue.address);
+  // `message` guarda las indicaciones de qué llevar, una por línea
+  const toBring = settings.message.split('\n').map((l) => l.trim()).filter(Boolean);
 
   return (
     <section
@@ -83,13 +85,20 @@ export function Fiesta({ settings }: { settings: EventSettings }) {
         </div>
 
         <div className="space-y-10 lg:col-span-7 lg:pt-16">
-          {settings.message && (
+          {toBring.length > 0 && (
             <Reveal delay={150}>
-              <blockquote className="font-display text-balance text-3xl italic leading-snug text-foreground md:text-4xl">
-                <span aria-hidden="true" className="mr-2 text-gold">“</span>
-                {settings.message}
-                <span aria-hidden="true" className="ml-1 text-gold">”</span>
-              </blockquote>
+              <h3 className="text-sm uppercase tracking-[0.32em] text-lavender">Para llevar</h3>
+              <ul className="mt-5 flex flex-wrap gap-3">
+                {toBring.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 font-display text-xl text-foreground md:text-2xl"
+                  >
+                    <span aria-hidden="true" className="text-gold">✦</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </Reveal>
           )}
 

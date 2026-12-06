@@ -18,7 +18,7 @@ export type EventSettings = {
   childName: string;
   age: number;
   headline: string;
-  message: string;
+  message: string; // indicaciones de qué llevar, una por línea
   date: string; // YYYY-MM-DD
   startTime: string; // HH:mm
   endTime: string; // HH:mm
@@ -46,7 +46,7 @@ export const DEFAULT_SETTINGS: EventSettings = {
   childName: 'Astor',
   age: 2,
   headline: 'Dos vueltas alrededor del sol',
-  message: 'Vení a mirar las estrellas con nosotros y festejar mis 2 añitos.',
+  message: 'Malla\nReposeras\nEquipo de mate',
   date: '2026-12-20',
   startTime: '13:00',
   endTime: '18:00',

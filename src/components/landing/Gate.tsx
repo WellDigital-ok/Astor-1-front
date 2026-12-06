@@ -63,16 +63,17 @@ export function Gate({ phase, childName, age, hasMusic, onEnter }: Props) {
         />
       ))}
 
-      <p className="mb-8 text-sm uppercase tracking-[0.32em] text-lavender">
-        {childName} cumple {age}
-      </p>
+      <h2 className="mb-10 font-display leading-[0.9] text-foreground">
+        <span className="block text-[clamp(4rem,18vw,9rem)] font-light">{childName}</span>
+        <span className="mt-2 block text-[clamp(1.75rem,7vw,3.25rem)] italic text-gold">cumple {age}</span>
+      </h2>
 
       <button
         type="button"
         onClick={() => enter(true)}
         aria-label="Tocá la luna para entrar a la invitación"
         className={cn(
-          'moon-button relative grid h-44 w-44 place-items-center rounded-full sm:h-52 sm:w-52',
+          'moon-button relative grid h-32 w-32 place-items-center rounded-full sm:h-40 sm:w-40',
           closing && 'scale-[2.2] opacity-0',
         )}
       >
@@ -84,7 +85,7 @@ export function Gate({ phase, childName, age, hasMusic, onEnter }: Props) {
         <MoonIcon className="relative h-full w-full" />
       </button>
 
-      <p className="mt-10 font-display text-2xl italic text-foreground sm:text-3xl">Tocá la luna para entrar</p>
+      <p className="mt-8 text-sm uppercase tracking-[0.32em] text-lavender">Tocá la luna para entrar</p>
 
       {hasMusic && (
         <button

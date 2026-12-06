@@ -93,7 +93,7 @@ export function EventTab({ token, onUnauthorized }: TabProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="message">Mensaje</Label>
+        <Label htmlFor="message">Para llevar (uno por línea)</Label>
         <Textarea id="message" rows={4} maxLength={600} disabled={disabled} {...register('message')} />
         <p className="text-right text-xs text-muted-foreground">{messageLength} / 600</p>
         <FieldError message={errors.message?.message} />

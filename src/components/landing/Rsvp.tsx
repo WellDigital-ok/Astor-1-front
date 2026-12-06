@@ -76,7 +76,7 @@ export function Rsvp({ childName }: { childName: string }) {
             Confirmá tu asistencia
           </h2>
           <p className="mx-auto mt-4 max-w-md text-balance text-lg text-muted-foreground">
-            Cargá tus datos y sumá a tu familia en el mismo envío: no hace falta que se anote cada uno. Así sabemos cuántos vamos a ser para mirar las estrellas con {childName}.
+            Cargá tus datos y sumá a tu familia en el mismo envío: no hace falta que se anote cada uno. Así sabemos cuántos vamos a ser.
           </p>
         </Reveal>
 
@@ -88,7 +88,7 @@ export function Rsvp({ childName }: { childName: string }) {
                 ¡Listo! Confirmaste a {sent.length} {sent.length === 1 ? 'persona' : 'personas'}
               </p>
               <p className="mx-auto mt-3 max-w-md text-lg text-muted-foreground">
-                Anotamos a {sent.join(', ')}. {childName} los espera con las estrellas encendidas.
+                Anotamos a {sent.join(', ')}. ¡{childName} los espera para festejar!
               </p>
               <Button
                 type="button"
