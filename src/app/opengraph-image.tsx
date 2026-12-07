@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { loadEvent } from '@/components/landing/data';
+import { formatLongDate, formatTimeRange } from '@/components/landing/format';
 
 // Lo que se edita en /admin aparece en ≤ 30 s, aunque el back haya estado caído durante el build
 export const revalidate = 30;
@@ -35,7 +36,12 @@ export default async function Image() {
     r: 0.8 + rand() * rand() * 3.2,
     o: 0.35 + rand() * 0.65,
   }));
-  const moon = crescentPath(930, 215, 130, 92, 118);
+  // Todo centrado: WhatsApp a veces recorta la imagen al cuadrado del medio
+  const moon = crescentPath(600, 118, 62, 44, 56);
+  const years = `${settings.age} ${settings.age === 1 ? 'año' : 'años'}`;
+  const when = [formatLongDate(settings.date), formatTimeRange(settings.startTime, settings.endTime)]
+    .filter(Boolean)
+    .join(' · ');
 
   return new ImageResponse(
     (
@@ -54,7 +60,7 @@ export default async function Image() {
             </radialGradient>
           </defs>
           <rect width="1200" height="630" fill="url(#sky)" />
-          <circle cx="900" cy="215" r="330" fill="url(#halo)" />
+          <circle cx="600" cy="118" r="170" fill="url(#halo)" />
           {stars.map((s, i) => (
             <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#fff6dc" opacity={s.o} />
           ))}
@@ -63,19 +69,25 @@ export default async function Image() {
         <div
           style={{
             position: 'absolute',
-            left: 90,
-            bottom: 110,
+            left: 0,
+            right: 0,
+            top: 205,
             display: 'flex',
             flexDirection: 'column',
+            alignItems: 'center',
             color: '#fdf3d8',
           }}
         >
-          <div style={{ fontSize: 30, letterSpacing: 8, textTransform: 'uppercase', color: '#c9c3f5', display: 'flex' }}>
+          <div style={{ fontSize: 26, letterSpacing: 7, textTransform: 'uppercase', color: '#c9c3f5', display: 'flex' }}>
             Te invitamos al cumple de
           </div>
-          <div style={{ fontSize: 150, fontWeight: 700, lineHeight: 1.05, display: 'flex' }}>
-            {settings.childName} · <span style={{ color: '#f6cf7a', marginLeft: 24 }}>{settings.age}</span>
+          <div style={{ fontSize: 168, fontWeight: 700, lineHeight: 1, marginTop: 8, display: 'flex' }}>
+            {settings.childName}
           </div>
+          <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1, color: '#f6cf7a', display: 'flex' }}>{years}</div>
+          {when && (
+            <div style={{ fontSize: 30, marginTop: 26, color: '#e6e1ff', display: 'flex' }}>{when}</div>
+          )}
         </div>
       </div>
     ),
