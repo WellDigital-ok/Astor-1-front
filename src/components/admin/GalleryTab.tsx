@@ -54,6 +54,17 @@ function PhotoCard({
     if (caption !== photo.caption) onCaption(photo.id, caption);
   };
 
+  // Posición escrita a mano (1..n): se aplica al salir del campo o con Enter
+  const [pos, setPos] = useState(String(index + 1));
+  useEffect(() => setPos(String(index + 1)), [index]);
+  const commitPos = () => {
+    const n = Number.parseInt(pos, 10);
+    if (Number.isNaN(n)) return setPos(String(index + 1));
+    const to = Math.min(Math.max(n, 1), total) - 1;
+    setPos(String(to + 1));
+    if (to !== index) onMove(index, to);
+  };
+
   return (
     <li className="overflow-hidden rounded-md border bg-card">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -69,7 +80,20 @@ function PhotoCard({
           onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget.blur())}
         />
         <div className="flex items-center justify-between">
-          <div className="flex gap-1">
+          <div className="flex items-center gap-1">
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={total}
+              value={pos}
+              disabled={busy}
+              aria-label={`Posición de la foto ${index + 1} (1 a ${total})`}
+              className="h-10 w-14 px-2 text-center tabular-nums"
+              onChange={(e) => setPos(e.target.value)}
+              onBlur={commitPos}
+              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            />
             <Button variant="outline" size="icon" disabled={busy || index === 0} aria-label="Mover antes" onClick={() => onMove(index, index - 1)}>
               <ArrowUp className="h-4 w-4" />
             </Button>
